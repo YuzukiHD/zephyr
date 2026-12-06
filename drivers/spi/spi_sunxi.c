@@ -299,13 +299,15 @@ static void sunxi_spi_set_counters(const struct sunxi_spi_config *cfg, bool quad
 	uint32_t stc = tx_len;
 	uint32_t reg;
 
-	/* Equal TX/RX lengths are a normal full-duplex burst. For NOR-style
-	 * command/read transactions, DHB discards the command-phase RX bytes. */
+	/* Equal TX/RX lengths are a normal full-duplex burst. */
 	reg = sunxi_spi_read(cfg, SPI_TC);
+	/* DHB (discard first received byte) must stay disabled: the SPI context
+	 * marks the command phase with a NULL RX buffer, and the RX drain loop
+	 * below already discards those bytes in software. Enabling it here makes
+	 * the controller drop one more byte, shifting the payload of every read
+	 * by tx_len bytes (JEDEC RDID returned 20 18 85 instead of 85 20 18).
+	 */
 	reg &= ~TC_DHB;
-	if (tx_len != rx_len) {
-		reg |= TC_DHB;
-	}
 	sunxi_spi_write(cfg, SPI_TC, reg);
 
 	if (tx_len == rx_len) {
