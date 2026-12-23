@@ -142,19 +142,20 @@ static int ccu_cctl_get_apb_uart_rate(uint32_t base, uint32_t apb_uart_reg,
 	case ALLWINNER_CCU_APB_UART_MUX_PLL1X: {
 		uint32_t pll = sys_read32(base + pll_peri_reg);
 		uint32_t n = FIELD_GET(ALLWINNER_CCU_PLL_PERI_N_MASK, pll) + 1;
-		uint32_t p0 =
-			FIELD_GET(ALLWINNER_CCU_PLL_PERI_P0_MASK, pll) + 1;
 		uint32_t m =
 			(pll & ALLWINNER_CCU_PLL_PERI_INPUT_DIV2) ? 2 : 1;
-		uint32_t pll_peri = ALLWINNER_CCU_HOSC_RATE / m / p0 * n;
+		uint64_t vco = (uint64_t)ALLWINNER_CCU_HOSC_RATE * n / m;
 
 		if (mux == ALLWINNER_CCU_APB_UART_MUX_PLL480M) {
-			uint32_t div = FIELD_GET(ALLWINNER_CCU_PLL_PERI_DIV_MASK,
-						 pll);
+			uint32_t p2 = FIELD_GET(ALLWINNER_CCU_PLL_PERI_DIV_MASK,
+						pll) + 1;
 
-			parent = pll_peri / (div + 1);
+			parent = (uint32_t)(vco / p2);
 		} else {
-			parent = pll_peri / 2;
+			uint32_t p0 = FIELD_GET(ALLWINNER_CCU_PLL_PERI_P0_MASK,
+						pll) + 1;
+
+			parent = (uint32_t)(vco / p0 / 2);
 		}
 		break;
 	}
