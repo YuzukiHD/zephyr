@@ -128,7 +128,8 @@ static int ccu_cctl_get_apb_uart_rate(uint32_t base, uint32_t apb_uart_reg,
 	uint32_t factor_m =
 		FIELD_GET(ALLWINNER_CCU_APB_UART_FACTOR_M_MASK, reg) + 1;
 	uint32_t factor_n =
-		FIELD_GET(ALLWINNER_CCU_APB_UART_FACTOR_N_MASK, reg) + 1;
+		(uint32_t)BIT(FIELD_GET(ALLWINNER_CCU_APB_UART_FACTOR_N_MASK,
+					reg));
 	uint32_t parent;
 
 	switch (mux) {
